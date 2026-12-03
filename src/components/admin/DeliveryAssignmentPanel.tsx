@@ -97,7 +97,7 @@ export default function DeliveryAssignmentPanel({ orderId, orderStatus }: Delive
 
   const handleBroadcast = async () => {
     const trimmedFee = fee.trim();
-    if (!/^\\d+$/.test(trimmedFee) || Number(trimmedFee) > MAX_FEE) {
+    if (!/^\d+$/.test(trimmedFee) || Number(trimmedFee) > MAX_FEE) {
       setMessage({ tone: 'error', text: 'Enter the delivery partner fee as a whole number of naira first.' });
       return;
     }
