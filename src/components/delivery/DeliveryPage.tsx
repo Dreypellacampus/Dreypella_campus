@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Truck, Wallet } from 'lucide-react';
 import { PageShell } from '@/components/account/SignedOutPrompt';
 import { AssignmentCard, SummaryCard } from '@/components/delivery/DeliveryCards';
+import OpenDispatchOffers from '@/components/delivery/OpenDispatchOffers';
 import { useCustomerSession } from '@/hooks/useCustomerSession';
 import { formatNaira } from '@/lib/format';
 import {
@@ -158,8 +159,10 @@ export default function DeliveryPage() {
           </p>
         )}
 
+        <OpenDispatchOffers onAccepted={() => setReloadKey((key) => key + 1)} />
+
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-extrabold text-navy-900">Open deliveries ({openAssignments.length})</h2>
+          <h2 className="text-lg font-extrabold text-navy-900">My accepted deliveries ({openAssignments.length})</h2>
           {openAssignments.length === 0 && (
             <p className="rounded-3xl border border-dashed border-navy-200 bg-white p-6 text-sm text-navy-700">
               No open deliveries right now.
