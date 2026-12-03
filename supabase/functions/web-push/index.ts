@@ -11,7 +11,7 @@ type StoredSubscription = {
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-api-version, x-supabase-client-platform, x-supabase-client-version',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
@@ -72,7 +72,7 @@ async function getApplicationServer() {
 }
 
 Deno.serve(async (request: Request) => {
-  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders });
   if (request.method !== 'POST') return json({ error: 'POST required.' }, 405);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
