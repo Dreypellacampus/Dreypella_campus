@@ -150,3 +150,69 @@ export async function removeOrderAssignment(orderId: string): Promise<void> {
 
   if (error || !data || data.length === 0) throw new Error('The delivery assignment could not be removed.');
 }
+
+
+export interface OpenDeliveryOffer {
+  id: string;
+  order_id: string;
+  fee: number;
+  published_at: string;
+  individual_orders: PartnerOrder | PartnerOrder[] | null;
+}
+
+export async function fetchOpenDeliveryOffers(): Promise<PartnerAssignment[]> {
+  const { data, error } = await getSupabase()
+    .from('delivery_offers')
+    .select('id, order_id, fee, published_at, individual_orders(id, reference, service_title, customer_name, whatsapp, delivery_location, status)')
+    .eq('status', 'open')
+    .order('published_at', { ascending: false });
+
+  if (error) throw new Error('Available dispatch offers could not be loaded.');
+
+  return ((data ?? []) as OpenDeliveryOffer[])
+    .map((offer) => ({
+      offer,
+      order: Array.isArray(offer.individual_orders)
+        ? (offer.individual_orders[0] ?? null)
+        : offer.individual_orders,
+    }))
+    .filter((item): item is { offer: OpenDeliveryOffer; order: PartnerOrder } => item.order !== null)
+    .map(({ offer, order }) => ({
+      orderId: offer.order_id,
+      fee: offer.fee,
+      assignedAt: offer.published_at,
+      deliveredAt: null,
+      order,
+    }));
+}
+
+export async function acceptDeliveryOffer(orderId: string): Promise<void> {
+  const { data: offer, error: findError } = await getSupabase()
+    .from('delivery_offers')
+    .select('id')
+    .eq('order_id', orderId)
+    .eq('status', 'open')
+    .maybeSingle();
+
+  if (findError || !offer) throw new Error('This dispatch offer is no longer available.');
+
+  const { error } = await getSupabase().rpc('partner_accept_delivery_offer', {
+    p_offer_id: offer.id,
+  });
+  if (error) throw new Error(error.message || 'The dispatch offer could not be accepted.');
+}
+
+export async function publishDeliveryOffer(orderId: string, fee: number): Promise<void> {
+  const { error } = await getSupabase().rpc('admin_publish_delivery_offer', {
+    p_order_id: orderId,
+    p_fee: fee,
+  });
+  if (error) throw new Error(error.message || 'The dispatch offer could not be published.');
+}
+
+export async function withdrawDeliveryOffer(offerId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('admin_withdraw_delivery_offer', {
+    p_offer_id: offerId,
+  });
+  if (error) throw new Error(error.message || 'The dispatch offer could not be withdrawn.');
+}
