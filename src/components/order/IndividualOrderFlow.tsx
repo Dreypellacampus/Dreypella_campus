@@ -134,8 +134,13 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
     };
 
     try {
+      if (serviceId === 'buy' && referenceImage && !session.userId) {
+        throw new Error('Sign in to attach a reference image. You can still submit this order without an image.');
+      }
       const referenceImagePath =
-        serviceId === 'buy' && referenceImage ? await uploadReferenceImage(session.userId, reference, referenceImage) : null;
+        serviceId === 'buy' && referenceImage && session.userId
+          ? await uploadReferenceImage(session.userId, reference, referenceImage)
+          : null;
       await saveIndividualOrder({
         ...record,
         details: referenceImagePath ? { ...values, reference_image: referenceImagePath } : values,
