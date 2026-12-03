@@ -10,6 +10,7 @@ import { fetchQuotations, type Quotation } from '@/lib/quotationRepository';
 import { navigate } from '@/lib/navigation';
 import { buildWhatsAppUrl, WHATSAPP_CHAT_URL } from '@/lib/whatsapp';
 import QuotationPanel from '@/components/orders/QuotationPanel';
+import OrderPaymentPanel from '@/components/orders/OrderPaymentPanel';
 
 type LoadState =
   | { status: 'loading' }
@@ -109,10 +110,15 @@ export default function MyOrdersPage() {
                 </div>
 
                 {order.id in load.quotationsByOrder && (
-                  <QuotationPanel
-                    quotation={load.quotationsByOrder[order.id]}
-                    onResponded={() => setReloadKey((key) => key + 1)}
-                  />
+                  <>
+                    <QuotationPanel
+                      quotation={load.quotationsByOrder[order.id]}
+                      onResponded={() => setReloadKey((key) => key + 1)}
+                    />
+                    {load.quotationsByOrder[order.id].status === 'Approved' && (
+                      <OrderPaymentPanel orderId={order.id} />
+                    )}
+                  </>
                 )}
 
                 <a
