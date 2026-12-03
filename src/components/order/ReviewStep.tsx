@@ -34,7 +34,7 @@ export default function ReviewStep({ serviceId, values, location }: ReviewStepPr
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm leading-relaxed text-navy-700">
-        Check your request below. When you send it, WhatsApp opens with your full request ready to send.
+        Check your request below. Submit it securely on this website. We will send updates using your contact details.
       </p>
       <div className="flex items-center gap-3 rounded-2xl bg-navy-900 p-4 text-white">
         <service.icon className="h-6 w-6 text-red-400" aria-hidden="true" />
