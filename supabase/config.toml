@@ -1,0 +1,4 @@
+project_id = "dreypella-campus"
+
+[functions.web-push]
+verify_jwt = false
