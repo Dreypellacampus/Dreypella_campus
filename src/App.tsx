@@ -104,7 +104,14 @@ function renderPage(pathname: string): ReactNode {
   }
 }
 
-export default function App() {\n  useEffect(() => {\n    if ('serviceWorker' in navigator && window.isSecureContext) {\n      navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { scope: import.meta.env.BASE_URL }).catch((error) => console.error('Service worker registration failed:', error));\n    }\n  }, []);
+export default function App() {
+  useEffect(() => {
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker
+        .register(import.meta.env.BASE_URL + 'sw.js', { scope: import.meta.env.BASE_URL })
+        .catch((error) => console.error('Service worker registration failed:', error));
+    }
+  }, []);
   const location = useLocation();
   const pathname = location.split('?')[0];
   const session = useCustomerSession();
