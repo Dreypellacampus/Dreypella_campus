@@ -68,6 +68,7 @@ export default function DeliveryAssignmentPanel({ orderId, orderStatus }: Delive
 
   const { partners, assignment } = load;
   const activePartners = partners.filter((partner) => partner.active);
+  const availablePartners = activePartners.filter((partner) => partner.available);
   const partnerName = (id: string) => partners.find((partner) => partner.id === id)?.full_name ?? 'Unknown partner';
   const isDelivered = assignment?.delivered_at != null;
 
@@ -154,11 +155,15 @@ export default function DeliveryAssignmentPanel({ orderId, orderStatus }: Delive
         </p>
       )}
 
-      {!isDelivered && orderStatus === 'Ready for Delivery' && (
+      {!isDelivered && orderStatus === 'Ready for Delivery' && !assignment && (
         <div className="flex flex-col gap-2 rounded-2xl border border-dashed border-navy-200 p-4">
-          <p className="text-sm font-bold text-navy-900">Share with all active dispatch partners</p>
-          <p className="text-xs leading-relaxed text-navy-600">Partners will see this available job on their Dreypella Campus dashboard and one partner can accept it.</p>
-          <Button onClick={handleBroadcast} disabled={broadcastBusy} className="w-fit px-5 py-2.5 text-sm">
+          <p className="text-sm font-bold text-navy-900">Share with available dispatch partners</p>
+          <p className="text-xs leading-relaxed text-navy-600">
+            {availablePartners.length > 0
+              ? `${availablePartners.length} available partner${availablePartners.length === 1 ? '' : 's'} can see and accept this job. The first partner to accept gets it.`
+              : 'No active partners are currently available. Ask a partner to switch their availability on before broadcasting this job.'}
+          </p>
+          <Button onClick={handleBroadcast} disabled={broadcastBusy || availablePartners.length === 0} className="w-fit px-5 py-2.5 text-sm">
             {broadcastBusy ? 'Sharing...' : 'Broadcast available delivery'}
           </Button>
         </div>
