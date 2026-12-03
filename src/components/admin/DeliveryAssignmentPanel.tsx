@@ -8,6 +8,7 @@ import {
   fetchOrderAssignment,
   removeOrderAssignment,
   saveOrderAssignment,
+  publishDeliveryOffer,
   type DeliveryPartner,
   type OrderAssignment,
 } from '@/lib/deliveryPartnerRepository';
@@ -19,6 +20,7 @@ const MAX_FEE = 100000000;
 
 interface DeliveryAssignmentPanelProps {
   orderId: string;
+  orderStatus: string;
 }
 
 type LoadState =
@@ -26,11 +28,12 @@ type LoadState =
   | { status: 'error' }
   | { status: 'ready'; partners: DeliveryPartner[]; assignment: OrderAssignment | null };
 
-export default function DeliveryAssignmentPanel({ orderId }: DeliveryAssignmentPanelProps) {
+export default function DeliveryAssignmentPanel({ orderId, orderStatus }: DeliveryAssignmentPanelProps) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [reloadKey, setReloadKey] = useState(0);
   const [partnerId, setPartnerId] = useState('');
   const [fee, setFee] = useState('');
+  const [broadcastBusy, setBroadcastBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -92,6 +95,25 @@ export default function DeliveryAssignmentPanel({ orderId }: DeliveryAssignmentP
     }
   };
 
+  const handleBroadcast = async () => {
+    const trimmedFee = fee.trim();
+    if (!/^\\d+$/.test(trimmedFee) || Number(trimmedFee) > MAX_FEE) {
+      setMessage({ tone: 'error', text: 'Enter the delivery partner fee as a whole number of naira first.' });
+      return;
+    }
+    setBroadcastBusy(true);
+    setMessage(null);
+    try {
+      await publishDeliveryOffer(orderId, Number(trimmedFee));
+      setMessage({ tone: 'ok', text: 'This delivery is now visible to all active delivery partners in their website dashboard.' });
+      setReloadKey((key) => key + 1);
+    } catch (caught) {
+      setMessage({ tone: 'error', text: caught instanceof Error ? caught.message : 'The delivery could not be shared.' });
+    } finally {
+      setBroadcastBusy(false);
+    }
+  };
+
   const handleRemove = async () => {
     setBusy(true);
     setMessage(null);
@@ -130,6 +152,16 @@ export default function DeliveryAssignmentPanel({ orderId }: DeliveryAssignmentP
         <p className="text-sm leading-relaxed text-navy-700">
           No active delivery partners yet. <Link to="/admin/partners" className="font-bold text-navy-900 underline">Add a delivery partner</Link> first.
         </p>
+      )}
+
+      {!isDelivered && orderStatus === 'Ready for Delivery' && (
+        <div className="flex flex-col gap-2 rounded-2xl border border-dashed border-navy-200 p-4">
+          <p className="text-sm font-bold text-navy-900">Share with all active dispatch partners</p>
+          <p className="text-xs leading-relaxed text-navy-600">Partners will see this available job on their Dreypella Campus dashboard and one partner can accept it.</p>
+          <Button onClick={handleBroadcast} disabled={broadcastBusy} className="w-fit px-5 py-2.5 text-sm">
+            {broadcastBusy ? 'Sharing...' : 'Broadcast available delivery'}
+          </Button>
+        </div>
       )}
 
       {!isDelivered && activePartners.length > 0 && (
