@@ -7,6 +7,7 @@ export interface DeliveryPartner {
   full_name: string;
   whatsapp: string;
   active: boolean;
+  available?: boolean;
 }
 
 export interface PartnerOrder {
@@ -38,7 +39,7 @@ interface AssignmentQueryRow {
 export async function fetchDeliveryPartner(userId: string): Promise<DeliveryPartner | null> {
   const { data, error } = await getSupabase()
     .from('delivery_partners')
-    .select('id, full_name, whatsapp, active')
+    .select('id, full_name, whatsapp, active, available')
     .eq('user_id', userId)
     .maybeSingle();
 
@@ -84,7 +85,7 @@ export async function markOrderDelivered(orderId: string): Promise<void> {
 export async function fetchAllDeliveryPartners(): Promise<DeliveryPartner[]> {
   const { data, error } = await getSupabase()
     .from('delivery_partners')
-    .select('id, full_name, whatsapp, active')
+    .select('id, full_name, whatsapp, active, available')
     .order('full_name', { ascending: true });
 
   if (error) throw new Error('Delivery partners could not be loaded.');
@@ -215,4 +216,11 @@ export async function withdrawDeliveryOffer(offerId: string): Promise<void> {
     p_offer_id: offerId,
   });
   if (error) throw new Error(error.message || 'The dispatch offer could not be withdrawn.');
+}
+
+export async function setPartnerAvailability(available: boolean): Promise<void> {
+  const { error } = await getSupabase().rpc('partner_set_delivery_availability', {
+    p_available: available,
+  });
+  if (error) throw new Error(error.message || 'Your availability could not be updated.');
 }
