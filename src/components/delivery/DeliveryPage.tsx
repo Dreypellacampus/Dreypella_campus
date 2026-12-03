@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Truck, Wallet } from 'lucide-react';
+import Button from '@/components/ui/Button';
 import { PageShell } from '@/components/account/SignedOutPrompt';
 import { AssignmentCard, SummaryCard } from '@/components/delivery/DeliveryCards';
 import OpenDispatchOffers from '@/components/delivery/OpenDispatchOffers';
@@ -9,6 +10,7 @@ import {
   fetchDeliveryPartner,
   fetchPartnerAssignments,
   markOrderDelivered,
+  setPartnerAvailability,
   type DeliveryPartner,
   type PartnerAssignment,
 } from '@/lib/deliveryPartnerRepository';
@@ -49,6 +51,7 @@ export default function DeliveryPage() {
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmOrderId, setConfirmOrderId] = useState<string | null>(null);
+  const [availabilityBusy, setAvailabilityBusy] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
@@ -80,6 +83,20 @@ export default function DeliveryPage() {
       active = false;
     };
   }, [userId, reloadKey]);
+
+  const handleAvailability = async () => {
+    if (load.status !== 'ready') return;
+    setAvailabilityBusy(true);
+    setActionError(null);
+    try {
+      await setPartnerAvailability(!load.partner.available);
+      setReloadKey((key) => key + 1);
+    } catch (caught) {
+      setActionError(caught instanceof Error ? caught.message : 'Your availability could not be changed.');
+    } finally {
+      setAvailabilityBusy(false);
+    }
+  };
 
   const handleMarkDelivered = async (orderId: string) => {
     setUpdatingOrderId(orderId);
@@ -143,8 +160,17 @@ export default function DeliveryPage() {
           <p className="text-xs font-bold uppercase tracking-wider text-red-500">Delivery partner</p>
           <h1 className="text-2xl font-extrabold text-navy-900 sm:text-3xl">Hello, {partner.full_name}</h1>
           <p className="text-sm leading-relaxed text-navy-700">
-            Your assigned deliveries are below. Mark an order as delivered once the customer has received it.
+            Manage your availability, accept new delivery jobs and update your assigned deliveries here.
           </p>
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-navy-100 bg-white p-4">
+            <div className="flex-1">
+              <p className="text-sm font-bold text-navy-900">Dispatch availability</p>
+              <p className="text-xs text-navy-600">{partner.available ? 'You are visible to new dispatch offers.' : 'You are not receiving new dispatch offers.'}</p>
+            </div>
+            <Button variant={partner.available ? 'outline' : 'primary'} onClick={handleAvailability} disabled={availabilityBusy} className="px-5 py-2.5 text-sm">
+              {availabilityBusy ? 'Updating...' : partner.available ? 'Go unavailable' : 'Go available'}
+            </Button>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
