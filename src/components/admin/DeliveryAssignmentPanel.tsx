@@ -25,7 +25,7 @@ interface DeliveryAssignmentPanelProps {
 
 type LoadState =
   | { status: 'loading' }
-  | { status: 'error' }
+  | { status: 'error'; message: string }
   | { status: 'ready'; partners: DeliveryPartner[]; assignment: OrderAssignment | null };
 
 export default function DeliveryAssignmentPanel({ orderId, orderStatus }: DeliveryAssignmentPanelProps) {
@@ -48,8 +48,8 @@ export default function DeliveryAssignmentPanel({ orderId, orderStatus }: Delive
         setLoad({ status: 'ready', partners, assignment });
         setPartnerId(assignment?.partner_id ?? '');
         setFee(assignment ? String(assignment.fee) : '');
-      } catch {
-        if (active) setLoad({ status: 'error' });
+      } catch (caught) {
+        if (active) setLoad({ status: 'error', message: caught instanceof Error ? caught.message : 'Please try again.' });
       }
     })();
     return () => {
@@ -60,9 +60,11 @@ export default function DeliveryAssignmentPanel({ orderId, orderStatus }: Delive
   if (load.status === 'loading') return <p className="text-sm text-navy-700">Loading delivery assignment...</p>;
   if (load.status === 'error') {
     return (
-      <p role="alert" className="rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
-        The delivery assignment could not be loaded.
-      </p>
+      <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <p className="font-bold">The delivery assignment could not be loaded.</p>
+        <p className="break-words text-xs leading-relaxed">{load.message}</p>
+        <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)} className="w-fit px-4 py-2 text-xs">Try again</Button>
+      </div>
     );
   }
 

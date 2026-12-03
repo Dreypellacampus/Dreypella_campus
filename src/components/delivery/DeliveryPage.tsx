@@ -157,14 +157,14 @@ export default function DeliveryPage() {
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-white">
             <Truck className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="text-xs font-bold uppercase tracking-wider text-red-500">Delivery partner</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-red-500">Rider workspace</p>
           <h1 className="text-2xl font-extrabold text-navy-900 sm:text-3xl">Hello, {partner.full_name}</h1>
           <p className="text-sm leading-relaxed text-navy-700">
-            Manage your availability, accept new delivery jobs and update your assigned deliveries here.
+            Manage your availability, accept delivery jobs, track your earnings and update your assigned deliveries here.
           </p>
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-navy-100 bg-white p-4">
             <div className="flex-1">
-              <p className="text-sm font-bold text-navy-900">Dispatch availability</p>
+              <p className="text-sm font-bold text-navy-900">Rider availability</p>
               <p className="text-xs text-navy-600">{partner.available ? 'You are visible to new dispatch offers.' : 'You are not receiving new dispatch offers.'}</p>
             </div>
             <Button variant={partner.available ? 'outline' : 'primary'} onClick={handleAvailability} disabled={availabilityBusy} className="px-5 py-2.5 text-sm">
@@ -188,7 +188,7 @@ export default function DeliveryPage() {
         <OpenDispatchOffers onAccepted={() => setReloadKey((key) => key + 1)} />
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-extrabold text-navy-900">My accepted deliveries ({openAssignments.length})</h2>
+          <h2 className="text-lg font-extrabold text-navy-900">My assigned deliveries ({openAssignments.length})</h2>
           {openAssignments.length === 0 && (
             <p className="rounded-3xl border border-dashed border-navy-200 bg-white p-6 text-sm text-navy-700">
               No open deliveries right now.

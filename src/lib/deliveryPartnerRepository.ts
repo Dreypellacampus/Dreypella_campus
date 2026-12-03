@@ -43,7 +43,7 @@ export async function fetchDeliveryPartner(userId: string): Promise<DeliveryPart
     .eq('user_id', userId)
     .maybeSingle();
 
-  if (error) throw new Error('Your partner profile could not be loaded.');
+  if (error) throw new Error(`Your partner profile could not be loaded: ${error.message}`);
   return (data as DeliveryPartner | null) ?? null;
 }
 
@@ -88,7 +88,7 @@ export async function fetchAllDeliveryPartners(): Promise<DeliveryPartner[]> {
     .select('id, full_name, whatsapp, active, available')
     .order('full_name', { ascending: true });
 
-  if (error) throw new Error('Delivery partners could not be loaded.');
+  if (error) throw new Error(`Delivery partners could not be loaded: ${error.message}`);
   return (data ?? []) as DeliveryPartner[];
 }
 
@@ -125,7 +125,7 @@ export async function fetchOrderAssignment(orderId: string): Promise<OrderAssign
     .eq('order_id', orderId)
     .maybeSingle();
 
-  if (error) throw new Error('The delivery assignment could not be loaded.');
+  if (error) throw new Error(`The delivery assignment could not be loaded: ${error.message}`);
   return (data as OrderAssignment | null) ?? null;
 }
 

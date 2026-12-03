@@ -22,6 +22,8 @@ import { saveIndividualOrder, type IndividualOrderRecord } from '@/lib/individua
 import { uploadReferenceImage, validateReferenceImage } from '@/lib/referenceImage';
 import { validateContact, validateService } from '@/lib/order';
 import { generateReference } from '@/lib/reference';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { formatDeliveryLines } from '@/lib/deliveryLocation';
 import { supabase } from '@/lib/supabase';
 import { omitErrors, type FieldErrors } from '@/lib/validation';
 
@@ -61,6 +63,18 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
   const stepIndex = step === 'sent' ? FLOW.length : FLOW.indexOf(step);
   const service = serviceId ? SERVICES[serviceId] : null;
   const isSent = step === 'sent';
+  const whatsappMessage = [
+    'New Dreypella Campus order',
+    `Reference: ${reference}`,
+    `Customer: ${values.fullName?.trim() ?? ''}`,
+    `Customer WhatsApp: ${toLocalWhatsapp(values.whatsapp ?? '')}`,
+    `Service: ${service?.title ?? ''}`,
+    'Order details:',
+    ...Object.entries(values).filter(([key, value]) => !['fullName', 'whatsapp'].includes(key) && value.trim()).map(([key, value]) => `${key}: ${value}`),
+    'Delivery location:',
+    ...formatDeliveryLines(location),
+  ].join('\n');
+  const whatsappUrl = buildWhatsAppUrl(whatsappMessage);
 
   const handleChange = (name: string, value: string) => {
     setValues((current) => ({ ...current, [name]: value }));
@@ -179,7 +193,7 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
             {step === 'review' ? (
               <Button onClick={handleSend} className="px-6 py-3 text-sm">
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                Send on WhatsApp
+                Submit order
               </Button>
             ) : (
               <Button onClick={handleNext} disabled={step === 'service' && !serviceId} className="px-6 py-3 text-sm">
@@ -245,6 +259,7 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
           reference={reference}
           saveState={sent.saveState}
           signedIn={session.status === 'signed-in'}
+          whatsappUrl={whatsappUrl}
           onStartAgain={handleStartAgain}
           onClose={onClose}
         />

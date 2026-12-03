@@ -39,7 +39,13 @@ const NAV_ITEMS = [
   { to: '/contact', label: 'Help & support', icon: LifeBuoy },
 ] as const;
 
-const PARTNER_NAV_ITEM = { to: '/delivery', label: 'Deliveries', icon: Truck } as const;
+const PARTNER_NAV_ITEM = { to: '/delivery', label: 'Rider workspace', icon: Truck } as const;
+const RIDER_NAV_ITEMS = [
+  PARTNER_NAV_ITEM,
+  { to: '/notifications', label: 'Notifications', icon: Bell },
+  { to: '/profile', label: 'Rider profile', icon: UserRound },
+] as const;
+const RIDER_ALLOWED_PATHS = new Set(['/delivery', '/notifications', '/profile']);
 const ADMIN_NAV_ITEM = { to: '/admin', label: 'Admin dashboard', icon: ShieldCheck } as const;
 
 function NavList({
@@ -56,12 +62,11 @@ function NavList({
   onNavigate?: () => void;
 }) {
   const items = [
-    ...NAV_ITEMS,
-    ...(isPartner ? [PARTNER_NAV_ITEM] : []),
+    ...(isPartner ? RIDER_NAV_ITEMS : NAV_ITEMS),
     ...(isAdmin ? [ADMIN_NAV_ITEM] : []),
   ];
   return (
-    <nav aria-label="Customer menu" className="flex flex-col gap-1">
+    <nav aria-label={isPartner ? 'Rider menu' : 'Customer menu'} className="flex flex-col gap-1">
       {items.map((item) => {
         const Icon = item.icon;
         const active = pathname === item.to;
@@ -95,6 +100,7 @@ export default function CustomerLayout({ pathname, children }: CustomerLayoutPro
   const [signingOut, setSigningOut] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isPartner, setIsPartner] = useState(false);
+  const [partnerResolved, setPartnerResolved] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
@@ -112,19 +118,34 @@ export default function CustomerLayout({ pathname, children }: CustomerLayoutPro
   }, [userId]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      setIsPartner(false);
+      setPartnerResolved(true);
+      return;
+    }
     let active = true;
+    setPartnerResolved(false);
     fetchDeliveryPartner(userId)
       .then((partner) => {
-        if (active) setIsPartner(partner?.active === true);
+        if (active) {
+          setIsPartner(partner !== null);
+          setPartnerResolved(true);
+        }
       })
       .catch(() => {
-        if (active) setIsPartner(false);
+        if (active) {
+          setIsPartner(false);
+          setPartnerResolved(true);
+        }
       });
     return () => {
       active = false;
     };
   }, [userId]);
+
+  useEffect(() => {
+    if (partnerResolved && isPartner && !RIDER_ALLOWED_PATHS.has(pathname)) navigate('/delivery');
+  }, [partnerResolved, isPartner, pathname]);
 
   useEffect(() => {
     if (!userId) return;
@@ -177,7 +198,7 @@ export default function CustomerLayout({ pathname, children }: CustomerLayoutPro
           <Link to="/" className="flex items-center gap-3 text-white">
             <Logo tone="light" />
           </Link>
-          <NavList pathname={pathname} unreadCount={unreadCount} isAdmin={isAdmin} isPartner={isPartner} />
+          <NavList pathname={pathname} unreadCount={unreadCount} isAdmin={isAdmin} isPartner={partnerResolved && isPartner} />
         </div>
         <div className="border-t border-white/10 pt-4">{logoutButton}</div>
       </aside>
@@ -245,7 +266,7 @@ export default function CustomerLayout({ pathname, children }: CustomerLayoutPro
         </header>
 
         <main className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-          <div className="mx-auto w-full max-w-5xl">{children}</div>
+          <div className="mx-auto w-full max-w-5xl">{partnerResolved && isPartner && !RIDER_ALLOWED_PATHS.has(pathname) ? <p className="rounded-2xl bg-white p-6 text-sm font-semibold text-navy-700">Opening your rider workspace...</p> : children}</div>
         </main>
       </div>
     </div>

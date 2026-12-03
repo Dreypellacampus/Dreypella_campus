@@ -28,9 +28,10 @@ interface OrderSentProps {
   signedIn: boolean;
   onStartAgain: () => void;
   onClose: () => void;
+  whatsappUrl: string;
 }
 
-export default function OrderSent({ reference, saveState, signedIn, onStartAgain, onClose }: OrderSentProps) {
+export default function OrderSent({ reference, saveState, signedIn, onStartAgain, onClose, whatsappUrl }: OrderSentProps) {
   const message = SAVE_MESSAGES[saveState][signedIn ? 'signedIn' : 'guest'];
   const saved = saveState === 'saved';
 
@@ -54,8 +55,14 @@ export default function OrderSent({ reference, saveState, signedIn, onStartAgain
       </div>
 
       <p role="status" className="max-w-md text-xs leading-relaxed text-navy-600">
-        We will use your contact details for order updates. You do not need to send your order through WhatsApp.
+        Your order is saved on the website. WhatsApp has not been sent yet. Tap below, then press Send in WhatsApp to notify Dreypella.
       </p>
+
+      {saved && (
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#1fb85a] sm:w-auto">
+          Notify Dreypella on WhatsApp
+        </a>
+      )}
 
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button variant="outline" onClick={onStartAgain} className="w-full sm:w-auto">
