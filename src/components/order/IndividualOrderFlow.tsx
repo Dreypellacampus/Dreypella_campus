@@ -20,7 +20,7 @@ import { EMPTY_BUY_ITEM, serializeBuyItems, type BuyItem } from '@/lib/buyItems'
 import { toLocalWhatsapp } from '@/lib/customerProfile';
 import { saveIndividualOrder, type IndividualOrderRecord } from '@/lib/individualOrderRepository';
 import { uploadReferenceImage, validateReferenceImage } from '@/lib/referenceImage';
-import { buildOrderUrl, validateContact, validateService } from '@/lib/order';
+import { validateContact, validateService } from '@/lib/order';
 import { generateReference } from '@/lib/reference';
 import { supabase } from '@/lib/supabase';
 import { omitErrors, type FieldErrors } from '@/lib/validation';
@@ -43,7 +43,6 @@ interface IndividualOrderFlowProps {
 }
 
 interface SentState {
-  url: string;
   saveState: OrderSaveState;
 }
 
@@ -115,16 +114,13 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
 
   const handleSend = async () => {
     if (!serviceId) return;
-    const url = buildOrderUrl({ reference, service: serviceId, values, location });
-    window.open(url, '_blank', 'noopener,noreferrer');
-
     if (!supabase) {
-      setSent({ url, saveState: 'unavailable' });
+      setSent({ saveState: 'unavailable' });
       setStep('sent');
       return;
     }
 
-    setSent({ url, saveState: 'saving' });
+    setSent({ saveState: 'saving' });
     setStep('sent');
 
     const record: IndividualOrderRecord = {
@@ -138,7 +134,6 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
     };
 
     try {
-      if (!session.userId) throw new Error('Sign in to save your order.');
       const referenceImagePath =
         serviceId === 'buy' && referenceImage ? await uploadReferenceImage(session.userId, reference, referenceImage) : null;
       await saveIndividualOrder({
@@ -242,7 +237,6 @@ export default function IndividualOrderFlow({ initialService, onBack, onClose }:
 
       {step === 'sent' && sent && (
         <OrderSent
-          url={sent.url}
           reference={reference}
           saveState={sent.saveState}
           signedIn={session.status === 'signed-in'}
