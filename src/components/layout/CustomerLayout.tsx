@@ -21,7 +21,8 @@ import { signOut } from '@/lib/auth';
 import { isAdminUser } from '@/lib/adminAuth';
 import { fetchDeliveryPartner } from '@/lib/deliveryPartnerRepository';
 import { fetchNotifications } from '@/lib/notificationRepository';
-import { navigate } from '@/lib/navigation';\nimport PushNotificationSettings from '@/components/notifications/PushNotificationSettings';
+import { navigate } from '@/lib/navigation';
+import PushNotificationSettings from '@/components/notifications/PushNotificationSettings';
 
 interface CustomerLayoutProps {
   pathname: string;
