@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import RequireCustomer from '@/components/layout/RequireCustomer';
@@ -104,7 +104,7 @@ function renderPage(pathname: string): ReactNode {
   }
 }
 
-export default function App() {
+export default function App() {\n  useEffect(() => {\n    if ('serviceWorker' in navigator && window.isSecureContext) {\n      navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { scope: import.meta.env.BASE_URL }).catch((error) => console.error('Service worker registration failed:', error));\n    }\n  }, []);
   const location = useLocation();
   const pathname = location.split('?')[0];
   const session = useCustomerSession();
