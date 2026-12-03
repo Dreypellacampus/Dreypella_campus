@@ -21,7 +21,7 @@ import { signOut } from '@/lib/auth';
 import { isAdminUser } from '@/lib/adminAuth';
 import { fetchDeliveryPartner } from '@/lib/deliveryPartnerRepository';
 import { fetchNotifications } from '@/lib/notificationRepository';
-import { navigate } from '@/lib/navigation';
+import { navigate } from '@/lib/navigation';\nimport PushNotificationSettings from '@/components/notifications/PushNotificationSettings';
 
 interface CustomerLayoutProps {
   pathname: string;
@@ -266,7 +266,7 @@ export default function CustomerLayout({ pathname, children }: CustomerLayoutPro
         </header>
 
         <main className="flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-          <div className="mx-auto w-full max-w-5xl">{partnerResolved && isPartner && !RIDER_ALLOWED_PATHS.has(pathname) ? <p className="rounded-2xl bg-white p-6 text-sm font-semibold text-navy-700">Opening your rider workspace...</p> : children}</div>
+          <div className="mx-auto w-full max-w-5xl"><div className="mb-5"><PushNotificationSettings /></div>{partnerResolved && isPartner && !RIDER_ALLOWED_PATHS.has(pathname) ? <p className="rounded-2xl bg-white p-6 text-sm font-semibold text-navy-700">Opening your rider workspace...</p> : children}</div>
         </main>
       </div>
     </div>
