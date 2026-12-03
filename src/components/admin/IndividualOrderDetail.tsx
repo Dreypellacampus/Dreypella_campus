@@ -191,7 +191,7 @@ export default function IndividualOrderDetail({ order, onClose, onSaved }: Indiv
             ))}
           </ul>
           <div className="mt-4">
-            <DeliveryAssignmentPanel orderId={order.id} />
+            <DeliveryAssignmentPanel orderId={order.id} orderStatus={status} />
           </div>
         </section>
       </div>
