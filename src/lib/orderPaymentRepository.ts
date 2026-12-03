@@ -55,3 +55,12 @@ export async function submitManualOrderPayment(input: {
   });
   if (error) throw new Error(error.message || 'Transfer details could not be submitted.');
 }
+
+export async function reviewOrderPayment(paymentId: string, decision: 'confirmed' | 'rejected', adminNote: string): Promise<void> {
+  const { error } = await getSupabase().rpc('admin_review_order_payment', {
+    p_payment_id: paymentId,
+    p_decision: decision,
+    p_admin_note: adminNote.trim(),
+  });
+  if (error) throw new Error(error.message || 'Payment review could not be saved.');
+}
