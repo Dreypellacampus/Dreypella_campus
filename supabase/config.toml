@@ -1,4 +1,4 @@
-project_id = "dreypella-campus"
+project_id = "vuntnpzmcpzxvhmlmvwv"
 
 [functions.web-push]
 verify_jwt = false
