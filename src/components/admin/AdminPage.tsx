@@ -71,6 +71,7 @@ function AdminShell({ children, email, onSignOut, section }: { children: ReactNo
               <p className="truncate text-sm font-extrabold text-navy-950">{activeLabel}</p>
             </div>
             <div className="flex items-center gap-3">
+              {section && onSignOut && <PushNotificationSettings compact />}
               {email && <span className="hidden max-w-56 truncate text-xs font-medium text-slate-500 sm:inline">{email}</span>}
               {onSignOut && <Button variant="outline" onClick={onSignOut} className="px-3 py-2 text-xs lg:hidden"><LogOut className="h-4 w-4" />Sign out</Button>}
             </div>
@@ -195,7 +196,6 @@ export default function AdminPage({ section }: AdminPageProps) {
         </Link>
 
         <AdminOrderAlerts />
-        <PushNotificationSettings />
         <SectionContent section={section} onMessagesChanged={unanswered.reload} />
       </div>
     </AdminShell>
