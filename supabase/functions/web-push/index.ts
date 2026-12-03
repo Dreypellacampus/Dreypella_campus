@@ -83,7 +83,7 @@ Deno.serve(async (request: Request) => {
   }
 
   const authorization = request.headers.get('Authorization') ?? '';
-  const isDatabaseWebhook = authorization === `Bearer ${serviceRoleKey}`;
+  const isDatabaseWebhook = authorization === `Bearer ${serviceRoleKey}` || request.headers.get('apikey') === serviceRoleKey;
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -111,7 +111,7 @@ Deno.serve(async (request: Request) => {
     const payload = JSON.stringify({
       title: typeof record.title === 'string' ? record.title : 'Dreypella Campus update',
       body: typeof record.message === 'string' ? record.message : 'You have a new notification.',
-      url: '/notifications',
+      url: 'notifications',
       tag: typeof record.id === 'string' ? record.id : 'campus-update',
     });
 
