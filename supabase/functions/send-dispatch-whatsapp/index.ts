@@ -28,6 +28,14 @@ Deno.serve(async (request: Request) => {
     });
   }
 
+  const workerSecret = Deno.env.get('DISPATCH_WORKER_SECRET');
+  const suppliedSecret = request.headers.get('x-dispatch-worker-secret');
+  if (!workerSecret || !suppliedSecret || suppliedSecret !== workerSecret) {
+    return new Response(JSON.stringify({ error: 'Unauthorized worker request.' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+  }
+
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const accessToken = Deno.env.get('WHATSAPP_ACCESS_TOKEN');
