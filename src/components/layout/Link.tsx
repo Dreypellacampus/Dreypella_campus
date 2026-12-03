@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
-import { navigate } from '@/lib/navigation';
+import { navigate, withBasePath } from '@/lib/navigation';
 
 interface LinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
   to: string;
@@ -14,7 +14,7 @@ export default function Link({ to, onClick, children, ...rest }: LinkProps) {
   };
 
   return (
-    <a href={to} onClick={handleClick} {...rest}>
+    <a href={withBasePath(to)} onClick={handleClick} {...rest}>
       {children}
     </a>
   );
