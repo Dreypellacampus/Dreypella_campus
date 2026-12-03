@@ -1,29 +1,28 @@
-import { CheckCircle2, MessageCircle } from 'lucide-react';
-import Button, { buttonStyles } from '@/components/ui/Button';
+import { CheckCircle2 } from 'lucide-react';
+import Button from '@/components/ui/Button';
 
 export type OrderSaveState = 'saving' | 'saved' | 'failed' | 'unavailable';
 
 const SAVE_MESSAGES: Record<OrderSaveState, { signedIn: string; guest: string }> = {
   saving: {
-    signedIn: 'Recording your order on your account...',
-    guest: 'Recording your order with our team...',
+    signedIn: 'We are securely recording your order.',
+    guest: 'We are securely recording your order with our team.',
   },
   saved: {
-    signedIn: 'Your order is saved to your account, so you can follow it under My orders.',
-    guest: 'Your order has been recorded with our team. Guest orders do not appear in an order history, so keep your reference number.',
+    signedIn: 'Your order is saved to your account. You can follow its progress under My orders.',
+    guest: 'Your order has been recorded. Keep your reference number so you can identify it when contacting our team.',
   },
   failed: {
-    signedIn: 'We could not record this order on your account. Please make sure the WhatsApp message was sent, and keep your reference number.',
-    guest: 'We could not record this order online. Please make sure the WhatsApp message was sent, and keep your reference number.',
+    signedIn: 'We could not save your order. Please try again or contact our team with your reference number.',
+    guest: 'We could not save your order. Please try again or contact our team with your reference number.',
   },
   unavailable: {
-    signedIn: 'Please make sure the WhatsApp message was sent, and keep your reference number.',
-    guest: 'Please make sure the WhatsApp message was sent, and keep your reference number.',
+    signedIn: 'The website database is not connected, so your order has not been submitted.',
+    guest: 'The website database is not connected, so your order has not been submitted.',
   },
 };
 
 interface OrderSentProps {
-  url: string;
   reference: string;
   saveState: OrderSaveState;
   signedIn: boolean;
@@ -31,19 +30,21 @@ interface OrderSentProps {
   onClose: () => void;
 }
 
-export default function OrderSent({ url, reference, saveState, signedIn, onStartAgain, onClose }: OrderSentProps) {
+export default function OrderSent({ reference, saveState, signedIn, onStartAgain, onClose }: OrderSentProps) {
   const message = SAVE_MESSAGES[saveState][signedIn ? 'signedIn' : 'guest'];
+  const saved = saveState === 'saved';
 
   return (
     <div className="flex flex-col items-center gap-5 py-6 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-500">
+      <span className={`flex h-16 w-16 items-center justify-center rounded-full ${saved ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'}`}>
         <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
       </span>
       <div>
-        <h3 className="text-xl font-extrabold text-navy-900">Your order is ready on WhatsApp</h3>
+        <h3 className="text-xl font-extrabold text-navy-900">
+          {saveState === 'saving' ? 'Submitting your order' : saved ? 'Order received' : 'Order not submitted'}
+        </h3>
         <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-navy-700 sm:text-base">
-          WhatsApp should have opened with your order details filled in. Tap send in the chat to complete your
-          order. If it did not open, use the button below.
+          {message}
         </p>
       </div>
 
@@ -52,14 +53,9 @@ export default function OrderSent({ url, reference, saveState, signedIn, onStart
         <p className="mt-1 text-lg font-extrabold tracking-wide text-navy-900">{reference}</p>
       </div>
 
-      <p role="status" className="max-w-md text-sm leading-relaxed text-navy-700">
-        {message}
+      <p role="status" className="max-w-md text-xs leading-relaxed text-navy-600">
+        We will use your contact details for order updates. You do not need to send your order through WhatsApp.
       </p>
-
-      <a href={url} target="_blank" rel="noopener noreferrer" className={buttonStyles('primary', 'w-full sm:w-auto')}>
-        <MessageCircle className="h-5 w-5" aria-hidden="true" />
-        Open WhatsApp
-      </a>
 
       <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <Button variant="outline" onClick={onStartAgain} className="w-full sm:w-auto">
