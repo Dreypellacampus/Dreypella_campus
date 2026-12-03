@@ -1,0 +1,10 @@
+{
+  "name": "Dreypella Campus",
+  "short_name": "Dreypella",
+  "description": "Campus shopping, errands and delivery updates.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#081B5A"
+}
