@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import * as webpush from 'jsr:@negrel/webpush';
+import * as webpush from 'jsr:@negrel/webpush@0.5.0';
 
 type PushKeys = { p256dh: string; auth: string };
 type StoredSubscription = {
@@ -107,7 +107,7 @@ Deno.serve(async (request: Request) => {
     if (error) return json({ error: 'Could not load push subscriptions.' }, 500);
     if (!subscriptions?.length) return json({ sent: 0, reason: 'No subscribed devices.' });
 
-    const { publicKey, server } = await getApplicationServer();
+    const { server } = await getApplicationServer();
     const payload = JSON.stringify({
       title: typeof record.title === 'string' ? record.title : 'Dreypella Campus update',
       body: typeof record.message === 'string' ? record.message : 'You have a new notification.',
