@@ -15,7 +15,7 @@ import Logo from '@/components/ui/Logo';
 import Link from '@/components/layout/Link';
 import { useAdminSession } from '@/hooks/useAdminSession';
 import { useUnansweredCount } from '@/hooks/useUnansweredCount';
-import { signOut } from '@/lib/auth';
+import { signOut } from '@/lib/auth';\nimport AdminOrderAlerts from '@/components/admin/AdminOrderAlerts';\nimport PushNotificationSettings from '@/components/notifications/PushNotificationSettings';
 
 export type AdminSection =
   | 'bulk-requests'
@@ -192,7 +192,7 @@ export default function AdminPage({ section }: AdminPageProps) {
           <span className="text-3xl font-extrabold text-red-500">{unanswered.count ?? '-'}</span>
         </Link>
 
-        <SectionContent section={section} onMessagesChanged={unanswered.reload} />
+        <AdminOrderAlerts />\n        <PushNotificationSettings />\n        <SectionContent section={section} onMessagesChanged={unanswered.reload} />
       </div>
     </AdminShell>
   );
